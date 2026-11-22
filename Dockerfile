@@ -2,13 +2,13 @@
 
 FROM crazymax/osxcross:14.5-ubuntu AS osxcross
 
-FROM dockcross/linux-x64 AS build-linux
+FROM dockcross/manylinux_2_28-x64 AS build-linux
 WORKDIR /work
 COPY . /work
 RUN cmake -B build . && \
     cmake --build build --config Release
 
-FROM dockcross/linux-arm64 AS build-linux-arm64
+FROM dockcross/manylinux_2_28-aarch64 AS build-linux-arm64
 WORKDIR /work
 COPY . /work
 RUN cmake -B build . && \
