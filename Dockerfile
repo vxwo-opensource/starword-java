@@ -2,33 +2,17 @@
 
 FROM crazymax/osxcross:14.5-ubuntu AS osxcross
 
-FROM ubuntu:20.04 as build-linux
+FROM dockcross/linux-x64 AS build-linux
 WORKDIR /work
 COPY . /work
-RUN sed -i_bak 's/archive.ubuntu.com/mirrors.tuna.tsinghua.edu.cn/g' /etc/apt/sources.list
-RUN sed -i_bak 's/security.ubuntu.com/mirrors.tuna.tsinghua.edu.cn/g' /etc/apt/sources.list
-RUN apt-get update && apt-get install -y cmake clang lld libc6-dev
-RUN <<EOF
-    cd /work
-    cmake -B build .
+RUN cmake -B build . && \
     cmake --build build --config Release
-EOF
 
-FROM ubuntu:20.04 as build-linux-arm64
+FROM dockcross/linux-arm64 AS build-linux-arm64
 WORKDIR /work
 COPY . /work
-RUN sed -i_bak 's/archive.ubuntu.com/mirrors.tuna.tsinghua.edu.cn/g' /etc/apt/sources.list
-RUN sed -i_bak 's/security.ubuntu.com/mirrors.tuna.tsinghua.edu.cn/g' /etc/apt/sources.list
-RUN apt-get update && apt-get install -y cmake clang lld libc6-dev gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
-RUN <<EOF
-    cd /work
-    cmake -B build \
-        -DCMAKE_SYSTEM_NAME=Linux \
-        -DCMAKE_SYSTEM_PROCESSOR=aarch64 \
-        -DCMAKE_C_COMPILER=aarch64-linux-gnu-gcc \
-        -DCMAKE_CXX_COMPILER=aarch64-linux-gnu-g++
+RUN cmake -B build . && \
     cmake --build build --config Release
-EOF
 
 FROM ubuntu:22.04 as build-drawin
 WORKDIR /work
@@ -41,31 +25,23 @@ RUN apt-get update && apt-get install -y cmake clang lld
 RUN --mount=type=bind,from=osxcross,source=/osxcross,target=/osxcross \
     <<EOF
     cd /work
-    x86_64-apple-darwin23.6-cmake -B build .
-    x86_64-apple-darwin23.6-cmake --build build --config Release
-    rm -fr /work/build
-    aarch64-apple-darwin23.6-cmake -B build .
-    aarch64-apple-darwin23.6-cmake --build build --config Release
-    rm -fr /work/build
+    x86_64-apple-darwin23.6-cmake -B build-x86 .
+    x86_64-apple-darwin23.6-cmake --build build-x86 --config Release
+    aarch64-apple-darwin23.6-cmake -B build-arm .
+    aarch64-apple-darwin23.6-cmake --build build-arm --config Release
 EOF
 
-FROM dockcross/windows-static-x64 as build-windows
+FROM dockcross/windows-static-x64 AS build-windows
 WORKDIR /work
 COPY . /work
-RUN <<EOF
-    cd /work
-    cmake -B build .
+RUN cmake -B build . && \
     cmake --build build --config Release
-EOF
 
-FROM dockcross/windows-arm64 as build-windows-arm64
+FROM dockcross/windows-arm64 AS build-windows-arm64
 WORKDIR /work
 COPY . /work
-RUN <<EOF
-    cd /work
-    cmake -B build .
+RUN cmake -B build . && \
     cmake --build build --config Release
-EOF
 
 FROM ubuntu:20.04
 WORKDIR /native
