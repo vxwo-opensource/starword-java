@@ -20,7 +20,7 @@ A native use `star` mark words for Java
 <project>
 
   <properties>
-    <starword.version>1.0.1</starword.version>
+    <starword.version>1.1.0</starword.version>
 
     ... others
   </properties>
