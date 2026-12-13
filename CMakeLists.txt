@@ -1,8 +1,10 @@
 cmake_minimum_required (VERSION 3.11)
 
-project ("starword-java" LANGUAGES CXX)
+project ("starword-java" LANGUAGES C)
 
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_C_STANDARD 99)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
 
 if(MSVC)
   add_compile_options("/utf-8")
@@ -14,15 +16,14 @@ elseif(CMAKE_SYSTEM_NAME MATCHES "Darwin")
   set(OS_KEY "darwin")
 else()
   set(OS_KEY "linux")
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -static-libstdc++")
 endif()
 string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" ARCH_KEY)
 string(REPLACE "amd64" "x86_64" ARCH_KEY "${ARCH_KEY}")
 
 if (MSVC)
-  set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /MT")
+  set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} /MT")
 elseif (OS_KEY STREQUAL "win32")
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -static")
+  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -static")
 endif()
 
 include_directories(
@@ -34,7 +35,7 @@ aux_source_directory(src/native/core/src CORE_SOURCES)
 add_library(
   ${PROJECT_NAME}
   SHARED
-  src/native/starword-jni.cc ${CORE_SOURCES}
+  src/native/starword-jni.c ${CORE_SOURCES}
 )
 target_link_libraries(
   ${PROJECT_NAME}
