@@ -98,4 +98,13 @@ public class StarTextEngineTest {
         Assertions.assertEquals(target, starEngine.process(source));
     }
 
+    @Test
+    @Order(4000)
+    void testStarTextKeywordTooLong() {
+        String longKeyword = new String(new char[513]).replace('\0', 'a');
+        Assertions.assertThrows(IllegalArgumentException.class,
+                () -> StarTextEngine.create(new StarTextOptions(false, 0, 0),
+                        new String[] {longKeyword}));
+    }
+
 }

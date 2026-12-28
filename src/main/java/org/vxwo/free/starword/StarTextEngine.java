@@ -33,7 +33,9 @@ public class StarTextEngine extends BaseNativeObject {
             return content;
         }
 
-        return NativeEngine.starTextProcess(getNativePtr(), content);
+        synchronized (this) {
+            return NativeEngine.starTextProcess(getNativePtr(), content);
+        }
     }
 
     /**
@@ -45,8 +47,13 @@ public class StarTextEngine extends BaseNativeObject {
      */
     public static StarTextEngine create(StarTextOptions options, String[] keywords) {
         long nativePtr = NativeEngine.starTextCreate(options, keywords);
-        StarTextEngine obj = new StarTextEngine(nativePtr);
-        NativeCleanuper.register(obj);
-        return obj;
+        try {
+            StarTextEngine obj = new StarTextEngine(nativePtr);
+            NativeCleanuper.register(obj);
+            return obj;
+        } catch (Throwable ex) {
+            NativeEngine.starTextCleanup(nativePtr);
+            throw ex;
+        }
     }
 }

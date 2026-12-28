@@ -33,7 +33,9 @@ public class StarJsonEngine extends BaseNativeObject {
             return content;
         }
 
-        return NativeEngine.starJsonProcess(getNativePtr(), content);
+        synchronized (this) {
+            return NativeEngine.starJsonProcess(getNativePtr(), content);
+        }
     }
 
     /**
@@ -45,9 +47,14 @@ public class StarJsonEngine extends BaseNativeObject {
      */
     public static StarJsonEngine create(StarJsonOptions options, String[] keywords) {
         long nativePtr = NativeEngine.starJsonCreate(options, keywords, null);
-        StarJsonEngine obj = new StarJsonEngine(nativePtr);
-        NativeCleanuper.register(obj);
-        return obj;
+        try {
+            StarJsonEngine obj = new StarJsonEngine(nativePtr);
+            NativeCleanuper.register(obj);
+            return obj;
+        } catch (Throwable ex) {
+            NativeEngine.starJsonCleanup(nativePtr);
+            throw ex;
+        }
     }
 
     /**
@@ -61,8 +68,13 @@ public class StarJsonEngine extends BaseNativeObject {
     public static StarJsonEngine create(StarJsonOptions options, String[] keywords,
             StarStrategy[] strategies) {
         long nativePtr = NativeEngine.starJsonCreate(options, keywords, strategies);
-        StarJsonEngine obj = new StarJsonEngine(nativePtr);
-        NativeCleanuper.register(obj);
-        return obj;
+        try {
+            StarJsonEngine obj = new StarJsonEngine(nativePtr);
+            NativeCleanuper.register(obj);
+            return obj;
+        } catch (Throwable ex) {
+            NativeEngine.starJsonCleanup(nativePtr);
+            throw ex;
+        }
     }
 }

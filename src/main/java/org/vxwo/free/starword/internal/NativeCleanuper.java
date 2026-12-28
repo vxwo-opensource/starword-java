@@ -37,12 +37,13 @@ public class NativeCleanuper {
                     Reference<?> ref = referenceQueue.remove();
                     CleanupNativeObject object = referenceObjects.remove(ref);
                     if (object != null) {
-                        BaseNativeObject.nativeCleanup(object.getNativeType(),
-                                object.getNativePtr());
+                        try {
+                            BaseNativeObject.nativeCleanup(object.getNativeType(),
+                                    object.getNativePtr());
+                        } catch (Throwable ignored) {
+                        }
                     }
                 } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    break;
                 }
             }
         }, "starword-reference-cleanup");
@@ -52,7 +53,13 @@ public class NativeCleanuper {
 
     public static void register(BaseNativeObject referent) {
         Reference<?> ref = new PhantomReference<>(referent, referenceQueue);
-        referenceObjects.put(ref,
-                new CleanupNativeObject(referent.getNativeType(), referent.getNativePtr()));
+        CleanupNativeObject object =
+                new CleanupNativeObject(referent.getNativeType(), referent.getNativePtr());
+        try {
+            referenceObjects.put(ref, object);
+        } catch (Throwable ex) {
+            referenceObjects.remove(ref);
+            throw ex;
+        }
     }
 }

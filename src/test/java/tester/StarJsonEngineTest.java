@@ -256,4 +256,13 @@ public class StarJsonEngineTest {
         String target = "{\"phone\":\"**********\"}";
         Assertions.assertEquals(target, starEngine.process(source));
     }
+
+    @Test
+    @Order(4000)
+    void testStarJsonKeywordTooLong() {
+        String longKeyword = new String(new char[512]).replace('\0', 'a');
+        Assertions.assertThrows(IllegalArgumentException.class,
+                () -> StarJsonEngine.create(new StarJsonOptions(false, new StarMethod(2, 2)),
+                        new String[] {longKeyword}));
+    }
 }
