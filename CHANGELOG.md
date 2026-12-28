@@ -1,3 +1,8 @@
+1.1.1
+====================
+* Upgrad native
+* OPtimize JNI
+
 1.1.0
 ====================
 * Upgrad native
